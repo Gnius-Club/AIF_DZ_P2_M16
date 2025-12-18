@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Gran Aventura Digital: Tablet OS</title>
+    <style>
+        /* --- ESTILOS GENERALES Y FUENTES --- */
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap');
+
+        :root {
+            --bg-space: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            --color-glass: rgba(255, 255, 255, 0.95);
+            --color-primary: #ff007f; /* Rosa neón */
+            --color-secondary: #00d4ff; /* Azul cian */
+            --color-success: #2ecc71;
+            --color-danger: #e74c3c;
+            --font-main: 'Fredoka', sans-serif;
+        }
+
+        * { box-sizing: border-box; user-select: none; }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #222;
+            font-family: var(--font-main);
+            overflow: hidden;
+        }
+
+        /* --- MARCO DE LA TABLET --- */
+        #tablet-frame {
+            width: 90vw;
+            height: 90vh;
+            max-width: 1024px;
+            max-height: 768px;
+            background: #000;
+            border-radius: 30px;
+            padding: 15px; /* Bisel */
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.3);
+            position: relative;
+        }
+
+        #screen {
+            width: 100%;
+            height: 100%;
+            background: var(--bg-space);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- HUD SUPERIOR --- */
+        #status-bar {
+            height: 50px;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            color: white;
+            font-size: 1.2rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .wellness-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 40%;
+        }
+
+        #wellness-bar-bg {
+            flex-grow: 1;
+            height: 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid white;
+        }
+
+        #wellness-fill {
+            height: 100%;
+            width: 50%; /* Inicio */
+            background: linear-gradient(90deg, #f1c40f, #2ecc71);
+            transition: width 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* --- ESCRITORIO (ICONOS) --- */
+        #desktop {
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            grid-template-rows: repeat(auto-fill, minmax(120px, 1fr));
+            padding: 40px;
+            gap: 20px;
+        }
+
+        .app-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            position: relative;
+        }
+
+        .app-icon:hover { transform: scale(1.1); }
+        .app-icon:active { transform: scale(0.95); }
+
+        .icon-bg {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            margin-bottom: 10px;
+        }
+
+        .app-name {
+            color: white;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .check-mark {
+            position: absolute;
+            top: 0;
+            right: 15px;
+            background: var(--color-success);
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: none; /* Se activa con JS */
+            justify-content: center;
+            align-items: center;
+            font-size: 0.8rem;
+            border: 2px solid white;
+        }
+
+        /* --- SISTEMA DE VENTANAS (APPS) --- */
+        .app-modal {
+            position: absolute;
+            top: 60px; /* Debajo del HUD */
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            background: var(--color-glass);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            display: none; /* Oculto por defecto */
+            flex-direction: column;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .app-header {
+            height: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .close-btn {
+            background: var(--color-danger);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .app-content {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* --- ESTILOS ESPECÍFICOS DE MINIJUEGOS --- */
+        
+        /* APP 1: CHAT */
+        .chat-container { display: flex; flex-direction: column; gap: 15px; }
+        .msg { padding: 10px 15px; border-radius: 15px; max-width: 80%; }
+        .msg.leo { background: #eee; align-self: flex-start; border-bottom-left-radius: 0; }
+        .msg.ana { background: #ffeaa7; align-self: flex-start; }
+        .msg-options { display: flex; gap: 10px; margin-top: 20px; justify-content: center; }
+        .btn-option {
+            padding: 15px 20px; border: none; border-radius: 10px;
+            background: #6c5ce7; color: white; cursor: pointer; font-size: 1rem;
+            font-family: var(--font-main); transition: transform 0.1s;
+        }
+        .btn-option:hover { transform: scale(1.05); }
+
+        /* APP 2: WEB */
+        .search-result {
+            background: white; border: 1px solid #ddd; padding: 15px;
+            border-radius: 10px; margin-bottom: 10px; cursor: pointer;
+        }
+        .search-result h3 { margin: 0 0 5px 0; color: #0984e3; text-decoration: underline; }
+        .search-result p { margin: 0; color: #666; font-size: 0.9rem; }
+        
+        .fake-popup {
+            position: absolute; top: 20%; left: 10%; right: 10%;
+            background: #ff7675; color: white; padding: 30px;
+            border-radius: 10px; text-align: center; border: 4px solid #d63031;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 200;
+            display: none; animation: shake 0.5s;
+        }
+        .popup-close {
+            position: absolute; top: 5px; right: 5px;
+            background: white; color: black; border: none;
+            width: 20px; height: 20px; font-size: 10px; cursor: pointer;
+        }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* APP 3: VIDEO */
+        .video-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .video-card { background: black; color: white; border-radius: 10px; overflow: hidden; cursor: pointer; }
+        .thumbnail { height: 120px; background: #444; display: flex; justify-content: center; align-items: center; font-size: 3rem; }
+        .video-info { padding: 10px; }
+        .video-title { font-weight: bold; margin-bottom: 5px; }
+        .clickbait { border: 3px solid red; }
+
+        /* APP 4: JUEGO */
+        .game-canvas {
+            background: #a29bfe; height: 250px; border-radius: 10px;
+            position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: center;
+        }
+        .avatar-player {
+            font-size: 4rem; transition: filter 0.5s; margin-bottom: 20px;
+        }
+        .zombie-mode { filter: grayscale(100%) contrast(200%) drop-shadow(0 0 10px red); }
+        .game-controls { margin-top: 20px; text-align: center; }
+        .btn-game { padding: 20px 40px; font-size: 1.5rem; border-radius: 50px; border: none; cursor: pointer; }
+        .btn-jump { background: #fab1a0; color: #2d3436; }
+        .btn-rest { background: #00cec9; color: white; display: none; animation: pulse 1s infinite; }
+        
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+        /* --- PANTALLAS FINALES --- */
+        .overlay-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 500;
+            display: none; flex-direction: column;
+            justify-content: center; align-items: center; color: white; text-align: center;
+        }
+        .overlay-content { background: white; color: #333; padding: 40px; border-radius: 20px; max-width: 500px; }
+        .diploma-title { font-family: 'Times New Roman', serif; color: #d35400; font-size: 2.5rem; border-bottom: 2px solid #d35400; display: inline-block; margin-bottom: 20px; }
+        
+        .hidden { display: none !important; }
+        .wobble { animation: shake 0.3s; }
+
+    </style>
+</head>
+<body>
+
+<div id="tablet-frame">
+    <div id="screen">
+        
+        <!-- HUD -->
+        <div id="status-bar">
+            <div id="clock">10:00 AM</div>
+            <div class="wellness-container">
+                <span>❤️ Bienestar:</span>
+                <div id="wellness-bar-bg">
+                    <div id="wellness-fill"></div>
+                </div>
+            </div>
+            <div id="battery">🔋 85%</div>
+        </div>
+
+        <!-- ESCRITORIO -->
+        <div id="desktop">
+            <!-- App 1 -->
+            <div class="app-icon" onclick="openApp('app-chat')">
+                <div class="icon-bg" style="background: #2ecc71;">💬</div>
+                <div class="app-name">Amigo-Chat</div>
+                <div class="check-mark" id="check-app-chat">✓</div>
+            </div>
+            <!-- App 2 -->
+            <div class="app-icon" onclick="openApp('app-web')">
+                <div class="icon-bg" style="background: #0984e3;">🌐</div>
+                <div class="app-name">Explorador</div>
+                <div class="check-mark" id="check-app-web">✓</div>
+            </div>
+            <!-- App 3 -->
+            <div class="app-icon" onclick="openApp('app-video')">
+                <div class="icon-bg" style="background: #e17055;">📺</div>
+                <div class="app-name">Video-Tubo</div>
+                <div class="check-mark" id="check-app-video">✓</div>
+            </div>
+            <!-- App 4 -->
+            <div class="app-icon" onclick="openApp('app-game')">
+                <div class="icon-bg" style="background: #6c5ce7;">🎮</div>
+                <div class="app-name">Juegos</div>
+                <div class="check-mark" id="check-app-game">✓</div>
+            </div>
+            <!-- Ayuda -->
+            <div class="app-icon" onclick="showHelp()">
+                <div class="icon-bg" style="background: #fdcb6e;">🚨</div>
+                <div class="app-name">Ayuda</div>
+            </div>
+        </div>
+
+        <!-- CAPA DE APLICACIONES (MODALES) -->
+        <div id="app-layer">
+            
+            <!-- APP 1: CHAT -->
+            <div id="app-chat" class="app-modal">
+                <div class="app-header" style="background: #d1f2eb;">
+                    <h3>💬 Grupo de Clases</h3>
+                    <button class="close-btn" onclick="closeApp()">X</button>
+                </div>
+                <div class="app-content chat-container">
+                    <div class="msg leo"><strong>Leo:</strong> Perdí la partida... qué triste 😢</div>
+                    <div class="msg ana"><strong>Ana:</strong> ¡Eres un mal perdedor! 😠</div>
+                    <hr>
+                    <p style="text-align: center; color: #666;">¿Qué respondes?</p>
+                    <div class="msg-options">
+                        <button class="btn-option" onclick="handleChat('bad')">😂 Burlarse</button>
+                        <button class="btn-option" onclick="handleChat('good')">🤝 Ser Amable</button>
+                        <button class="btn-option" onclick="handleChat('neutral')">🤐 Ignorar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- APP 2: WEB -->
+            <div id="app-web" class="app-modal">
+                <div class="app-header" style="background: #d6eaf8;">
+                    <h3>🌐 Buscador: "Jaguares"</h3>
+                    <button class="close-btn" onclick="closeApp()">X</button>
+                </div>
+                <div class="app-content">
+                    <!-- Link Seguro -->
+                    <div class="search-result" onclick="handleWeb('safe')">
+                        <h3>NatGeo Kids: El Jaguar</h3>
+                        <p>Aprende todo sobre este felino increíble. Sitio seguro y educativo.</p>
+                    </div>
+                    <!-- Link Peligroso -->
+                    <div class="search-result" onclick="handleWeb('virus')">
+                        <h3>JUEGOS GRATIS DE JAGUARES .BIZ</h3>
+                        <p>¡Descarga YA! ¡Gana premios! (No seguro)</p>
+                    </div>
+                    <!-- Popup Trampa -->
+                    <div id="fake-popup" class="fake-popup">
+                        <button class="popup-close" onclick="closePopup(event)">x</button>
+                        <h1>¡GANASTE UN JAGUAR REAL! 🐆</h1>
+                        <button style="padding: 10px; font-size: 1.2rem; cursor: pointer;" onclick="handleWeb('popup-fail')">¡RECLAMAR PREMIO!</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- APP 3: VIDEO -->
+            <div id="app-video" class="app-modal">
+                <div class="app-header" style="background: #fadbd8;">
+                    <h3>📺 Tendencias</h3>
+                    <button class="close-btn" onclick="closeApp()">X</button>
+                </div>
+                <div class="app-content video-grid">
+                    <!-- Clickbait -->
+                    <div class="video-card clickbait" onclick="handleVideo('bad')">
+                        <div class="thumbnail">😱</div>
+                        <div class="video-info">
+                            <div class="video-title">¡NO CREERÁS LO QUE PASÓ! ¡INCREÍBLE!</div>
+                            <small>Subido hace 1 min</small>
+                        </div>
+                    </div>
+                    <!-- Real -->
+                    <div class="video-card" onclick="handleVideo('good')">
+                        <div class="thumbnail">🐱</div>
+                        <div class="video-info">
+                            <div class="video-title">Documental: La vida secreta de los gatos</div>
+                            <small>Canal Oficial de Animales</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- APP 4: JUEGO -->
+            <div id="app-game" class="app-modal">
+                <div class="app-header" style="background: #e8daef;">
+                    <h3>🎮 Salta-Obstáculos</h3>
+                    <button class="close-btn" onclick="closeApp()">X</button>
+                </div>
+                <div class="app-content">
+                    <div class="game-canvas">
+                        <div id="avatar" class="avatar-player">👦</div>
+                    </div>
+                    <div class="game-controls">
+                        <button id="btn-jump" class="btn-game btn-jump" onclick="gameJump()">¡SALTAR!</button>
+                        <button id="btn-rest" class="btn-game btn-rest" onclick="gameRest()">⏸️ TOMAR DESCANSO</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- PANTALLAS DE ESTADO -->
+        <div id="win-screen" class="overlay-screen">
+            <div class="overlay-content">
+                <h1 class="diploma-title">🏅 CERTIFICADO 🏅</h1>
+                <h2>¡EXPERTO DIGITAL!</h2>
+                <p>Has completado tu día manteniendo tu bienestar.</p>
+                <p>¡Sabes navegar, ser amable y cuidarte!</p>
+                <button class="btn-option" onclick="location.reload()">Jugar de nuevo</button>
+            </div>
+        </div>
+
+        <div id="lose-screen" class="overlay-screen">
+            <div class="overlay-content">
+                <h1 style="font-size: 4rem;">🔋🪫</h1>
+                <h2>¡BATERÍA AGOTADA!</h2>
+                <p>Tu nivel de Bienestar llegó a 0.</p>
+                <p>Necesitas descansar y desconectar un poco.</p>
+                <button class="btn-option" onclick="location.reload()">Intentar mañana</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    /* --- LÓGICA DEL SISTEMA --- */
+    
+    // Estado Global
+    let state = {
+        wellness: 50,
+        completedApps: new Set(),
+        activeApp: null,
+        gameTimer: null,
+        isZombie: false
+    };
+
+    // Configuración de Apps
+    const APPS = ['app-chat', 'app-web', 'app-video', 'app-game'];
+
+    // --- SISTEMA DE AUDIO (Web Audio API) ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playSound(type) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        const now = audioCtx.currentTime;
+
+        if (type === 'click') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(400, now);
+            osc.frequency.exponentialRampToValueAtTime(600, now + 0.1);
+            gainNode.gain.setValueAtTime(0.1, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+            osc.start(now);
+            osc.stop(now + 0.1);
+        } 
+        else if (type === 'error') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+            gainNode.gain.setValueAtTime(0.1, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            osc.start(now);
+            osc.stop(now + 0.3);
+        }
+        else if (type === 'success') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(500, now);
+            osc.frequency.setValueAtTime(800, now + 0.1);
+            gainNode.gain.setValueAtTime(0.1, now);
+            gainNode.gain.linearRampToValueAtTime(0, now + 0.4);
+            osc.start(now);
+            osc.stop(now + 0.4);
+        }
+        else if (type === 'win') {
+            // Fanfarria simple
+            [440, 554, 659, 880].forEach((freq, i) => {
+                const osc2 = audioCtx.createOscillator();
+                const gn2 = audioCtx.createGain();
+                osc2.connect(gn2);
+                gn2.connect(audioCtx.destination);
+                osc2.type = 'square';
+                osc2.frequency.value = freq;
+                gn2.gain.value = 0.05;
+                osc2.start(now + i*0.1);
+                osc2.stop(now + i*0.1 + 0.3);
+            });
+        }
+    }
+
+    // --- GESTIÓN DEL HUD Y ESTADO ---
+    function updateWellness(amount) {
+        state.wellness += amount;
+        if (state.wellness > 100) state.wellness = 100;
+        
+        // Actualizar UI
+        const fill = document.getElementById('wellness-fill');
+        fill.style.width = `${state.wellness}%`;
+        
+        // Colores de la barra
+        if (state.wellness < 30) fill.style.background = '#e74c3c';
+        else if (state.wellness < 60) fill.style.background = '#f1c40f';
+        else fill.style.background = 'linear-gradient(90deg, #f1c40f, #2ecc71)';
+
+        if (amount > 0) playSound('success');
+        else playSound('error');
+
+        checkGameState();
+    }
+
+    function markAppComplete(appId) {
+        state.completedApps.add(appId);
+        document.getElementById(`check-${appId}`).style.display = 'flex';
+        closeApp();
+        checkGameState();
+    }
+
+    function checkGameState() {
+        if (state.wellness <= 0) {
+            document.getElementById('lose-screen').style.display = 'flex';
+            playSound('error');
+        } else if (state.completedApps.size === APPS.length) {
+            setTimeout(() => {
+                document.getElementById('win-screen').style.display = 'flex';
+                playSound('win');
+            }, 1000);
+        }
+    }
+
+    // --- GESTIÓN DE APPS (NAVEGACIÓN) ---
+    function openApp(appId) {
+        if (state.completedApps.has(appId)) return; // Ya hecha
+        
+        playSound('click');
+        state.activeApp = appId;
+        
+        // Ocultar todas
+        document.querySelectorAll('.app-modal').forEach(el => el.style.display = 'none');
+        
+        // Mostrar seleccionada
+        document.getElementById(appId).style.display = 'flex';
+
+        // Lógica específica al abrir
+        if (appId === 'app-web') {
+            setTimeout(() => {
+                document.getElementById('fake-popup').style.display = 'block';
+                playSound('error');
+            }, 1500);
+        }
+        if (appId === 'app-game') {
+            startGameLogic();
+        }
+    }
+
+    function closeApp() {
+        playSound('click');
+        document.querySelectorAll('.app-modal').forEach(el => el.style.display = 'none');
+        
+        // Limpiar lógicas específicas
+        if (state.activeApp === 'app-game') stopGameLogic();
+        state.activeApp = null;
+    }
+
+    function showHelp() {
+        alert("¡Hola! Tu objetivo es completar las 4 actividades (Iconos) manteniendo tu barra de Bienestar ❤️ alta.\n\n- Sé amable en el chat.\n- Evita virus en la web.\n- No caigas en videos falsos.\n- Descansa cuando juegues mucho.");
+    }
+
+    // --- LÓGICA MINIJUEGOS ---
+
+    // 1. CHAT
+    function handleChat(choice) {
+        if (choice === 'good') {
+            updateWellness(20);
+            markAppComplete('app-chat');
+        } else {
+            updateWellness(-10);
+            shakeScreen();
+            alert("Ana se sintió mal... Intenta ser más amable.");
+        }
+    }
+
+    // 2. WEB
+    function handleWeb(choice) {
+        if (choice === 'safe') {
+            updateWellness(20);
+            markAppComplete('app-web');
+        } else if (choice === 'virus' || choice === 'popup-fail') {
+            updateWellness(-10);
+            shakeScreen();
+            alert("¡Cuidado! Ese sitio parece peligroso.");
+        }
+    }
+    
+    function closePopup(e) {
+        e.stopPropagation();
+        document.getElementById('fake-popup').style.display = 'none';
+        playSound('click');
+    }
+
+    // 3. VIDEO
+    function handleVideo(choice) {
+        if (choice === 'good') {
+            updateWellness(20);
+            markAppComplete('app-video');
+        } else {
+            updateWellness(-10);
+            shakeScreen();
+            alert("¡Eso era Clickbait (falso)! Busca contenido real.");
+        }
+    }
+
+    // 4. JUEGO (Arena)
+    function startGameLogic() {
+        state.isZombie = false;
+        const avatar = document.getElementById('avatar');
+        const btnRest = document.getElementById('btn-rest');
+        const btnJump = document.getElementById('btn-jump');
+        
+        avatar.className = 'avatar-player';
+        avatar.innerText = '👦';
+        btnRest.style.display = 'none';
+        btnJump.disabled = false;
+
+        // Después de 5 segundos, el niño se cansa
+        state.gameTimer = setTimeout(() => {
+            state.isZombie = true;
+            avatar.innerText = '😵'; // Zombie
+            avatar.classList.add('zombie-mode');
+            btnRest.style.display = 'inline-block';
+            playSound('error'); // Sonido de advertencia
+        }, 4000);
+    }
+
+    function gameJump() {
+        const avatar = document.getElementById('avatar');
+        
+        // Animación salto simple
+        avatar.style.transform = 'translateY(-50px)';
+        setTimeout(() => avatar.style.transform = 'translateY(0)', 200);
+
+        if (state.isZombie) {
+            // Si salta estando cansado
+            updateWellness(-20);
+            shakeScreen();
+            // Si baja mucho la vida, se cierra solo o pierde en el checkGameState
+        } else {
+            playSound('click');
+        }
+    }
+
+    function gameRest() {
+        if (state.isZombie) {
+            updateWellness(20);
+            markAppComplete('app-game');
+        }
+    }
+
+    function stopGameLogic() {
+        clearTimeout(state.gameTimer);
+        state.isZombie = false;
+    }
+
+    // Efectos Visuales
+    function shakeScreen() {
+        const tablet = document.getElementById('tablet-frame');
+        tablet.classList.add('wobble');
+        setTimeout(() => tablet.classList.remove('wobble'), 300);
+    }
+
+    // Reloj
+    setInterval(() => {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const mins = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('clock').innerText = `${hours}:${mins}`;
+    }, 1000);
+
+</script>
+</body>
+</html>
